@@ -21,12 +21,11 @@ LBWeb::lbheader($template_title, $helplink, $helptemplate);
 
 
 if(isset($_REQUEST['submit'])){
-    $filetype = '*.jpg';    
-    $files = glob($folder_video_archive.$filetype);    
-    $files = array_reverse($files);
-    foreach($files as $file){
-        $file2 = str_replace(".jpg",".avi",$file);
-        @unlink($file);
+    // the video and its preview picture
+    foreach(array('*.avi', '*.jpg') as $filetype){
+        foreach(glob($folder_video_archive.$filetype) as $file){
+            @unlink($file);
+        }
     }
     echo $L['COMMON.DELETEALLSUCCESS'];
 }
@@ -135,10 +134,10 @@ $files = glob($folder_video_archive.$filetype);
 $files = array_reverse($files);
 $total = count($files);    
 $per_page = 20;    
-$last_page = (int)($total / $per_page);    
+$last_page = max(1, (int)ceil($total / $per_page));    
 if(isset($_GET["page"])  && ($_GET["page"] <=$last_page) && ($_GET["page"] > 0) ){
     $page = $_GET["page"];
-    $offset = ($per_page + 1)*($page - 1);      
+    $offset = $per_page*($page - 1);      
 }else{
     $page=1;
     $offset=0;      
