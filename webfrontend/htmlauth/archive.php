@@ -125,10 +125,10 @@ $files = glob($folder_img_archive.$filetype);
 $files = array_reverse($files);
 $total = count($files);    
 $per_page = 18;    
-$last_page = (int)($total / $per_page);    
+$last_page = max(1, (int)ceil($total / $per_page));    
 if(isset($_GET["page"])  && ($_GET["page"] <=$last_page) && ($_GET["page"] > 0) ){
     $page = $_GET["page"];
-    $offset = ($per_page + 1)*($page - 1);      
+    $offset = $per_page*($page - 1);      
 }else{
     $page=1;
     $offset=0;      
