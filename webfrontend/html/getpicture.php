@@ -25,13 +25,18 @@ if(file_exists(LBPCONFIGDIR.'/data.json')){
 	$camurl="http://". $miniserver_config[1]["Admin_RAW"] .":". $miniserver_config[1]["Pass_RAW"] ."@". $arr["intercomip"]. "/mjpg/video.mjpg";
 
 	$boundary="\n--";
-	$f = fopen($camurl,"r") ;
+	// wait at most about 10 seconds for a complete picture, the intercom may be off, restart or stop in the middle of it
+	$maxtime = microtime(true) + 10;
+	$f = @fopen($camurl,"r",false,stream_context_create(array('http'=>array('timeout'=>5))));
 	$r="";
-	if(!$f)
+	while ($f && substr_count($r,"Content-Length") < 2 && !feof($f) && microtime(true) < $maxtime) $r.=fread($f,512);
+	if(substr_count($r,"Content-Length") < 2)
 	{
-	    echo "error";
+	    // no archive, webhook or MQTT here, they would get the previous picture
+	    if($f) fclose($f);
+	    echo json_encode(array("success"=>false,"timestamp"=>date("d.m.Y-H:i:s"),"error"=>"no picture from the intercom"));
+	    exit;
 	}else{
-			while (substr_count($r,"Content-Length") != 2) $r.=fread($f,512);
 			$start = strpos($r,"\xff");
 			$end   = strpos($r,$boundary,$start)-1;
 			$frame = substr("$r",$start,$end - $start);
